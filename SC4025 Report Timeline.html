@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+<title>SC4025 Report Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one working sheet — header with countdown, filter row, full-width Gantt (scrolls sideways on phones), key dates, table view. */
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --weekend: #f1f0ec; --ring: rgba(11,11,11,0.10);
+  --today: #d03b3b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --weekend: #222220; --ring: rgba(255,255,255,0.10);
+    --today: #e66767;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --weekend: #222220; --ring: rgba(255,255,255,0.10);
+  --today: #e66767;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 48px; display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.eyebrow { font-family: var(--font-data); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+h1 { font-size: clamp(22px, 3vw, 30px); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); margin: 6px 0 0; max-width: 62ch; }
+.countdown { display: flex; gap: 20px; }
+.count { display: grid; }
+.count b { font-size: 28px; font-weight: 600; line-height: 1.1; }
+.count span { font-size: 12px; color: var(--ink-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.diamond { width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg); display: inline-block; margin-inline: 1px; }
+.filter { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filter label { font-size: 12px; color: var(--muted); margin-right: 4px; font-family: var(--font-data); text-transform: uppercase; letter-spacing: 0.06em; }
+.chip { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.chip:hover { border-color: var(--muted); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.chip:focus-visible, .bar:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; position: relative; }
+.scroll { overflow-x: auto; }
+svg { display: block; font-family: var(--font-ui); }
+.tick { font-family: var(--font-data); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.month { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+.group { font-size: 12px; font-weight: 600; fill: var(--ink); letter-spacing: 0.02em; text-transform: uppercase; }
+.task { font-size: 13px; fill: var(--ink); }
+.who { font-size: 11.5px; fill: var(--muted); }
+.mlabel { font-size: 11.5px; font-weight: 600; fill: var(--ink); }
+.row.dim { opacity: 0.18; }
+.bar { cursor: default; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page); padding: 8px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.4; max-width: 280px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); z-index: 2; }
+.tip b { display: block; font-weight: 600; }
+.tip span { font-family: var(--font-data); font-size: 11.5px; opacity: 0.85; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.key { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--ring); background: var(--surface); display: grid; gap: 2px; }
+.key .d { font-family: var(--font-data); font-size: 12px; color: var(--muted); }
+.key .n { font-weight: 600; }
+.key .o { font-size: 12.5px; color: var(--ink-2); }
+details { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+.tbl { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+td.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { color: var(--ink-2); font-size: 13px; margin: 0; max-width: 75ch; }
+@media (prefers-reduced-motion: no-preference) { .row { transition: opacity 0.15s ease; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">SC4025 · Group 4 · Eatigo EatTogether</p>
+      <h1>Report and video timeline</h1>
+      <p class="sub">Internal deadlines from 6 Oct to the 20 Nov submission. The MVP build is the longest task, so everything else is planned around feature freeze on 9 Nov.</p>
+    </div>
+    <div class="countdown" aria-live="polite">
+      <div class="count"><b id="days-left">–</b><span>days to deadline</span></div>
+      <div class="count"><b id="next-ms">–</b><span id="next-ms-label">next milestone</span></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <ul class="legend" id="legend"></ul>
+    <div class="filter" role="group" aria-label="Highlight one person's tasks">
+      <label>Show</label>
+      <div id="chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="scroll" id="scroll"><svg id="gantt" role="img" aria-label="Gantt chart of report tasks from 6 October to 20 November 2026"></svg></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+
+  <section>
+    <h2>Key dates</h2>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <details>
+    <summary>All tasks as a table</summary>
+    <div class="tbl"><table id="tbl"><thead><tr><th>Area</th><th>Task</th><th>Owner</th><th>Start</th><th>End</th><th>Days</th></tr></thead><tbody></tbody></table></div>
+  </details>
+
+  <p class="note">Every member should commit to the GitHub repo during the MVP sprints: the lecturer checks commit history. The report must be at most 30 pages including references and appendix, at 11pt with 1.5 line spacing. Everyone must appear on camera in the video, without reading from a script.</p>
+</div>
+
+<script>
+const AREAS = [
+  { id: 'disc', name: 'Discovery & strategy', color: 'var(--s1)' },
+  { id: 'mvp', name: 'Design & MVP', color: 'var(--s2)' },
+  { id: 'gov', name: 'Evidence, GTM & governance', color: 'var(--s3)' },
+  { id: 'rep', name: 'Report', color: 'var(--s4)' },
+  { id: 'vid', name: 'Video', color: 'var(--s5)' },
+];
+const PEOPLE = ['Chong Wei', 'Wallace', 'Yojin', 'Hansen', 'Jacob', 'Harsh'];
+const ALL = PEOPLE;
+// owners: array of names; 'all' rows involve everyone
+const TASKS = [
+  ['disc', 'Restructure report outline', ['Chong Wei'], '2026-10-06', '2026-10-07'],
+  ['disc', 'Survey design and launch', ['Wallace'], '2026-10-07', '2026-10-10'],
+  ['disc', 'Survey collection', ['Wallace'], '2026-10-10', '2026-10-18'],
+  ['disc', 'Market sizing, competitors, SWOT', ['Wallace', 'Yojin'], '2026-10-07', '2026-10-17'],
+  ['disc', 'Analysis, personas, journey; ch.2 draft', ['Wallace', 'Chong Wei'], '2026-10-19', '2026-10-25'],
+  ['disc', 'Ch.3 strategy draft (roadmap, OKRs, KPIs)', ['Yojin', 'Harsh'], '2026-10-20', '2026-10-30'],
+  ['mvp', 'PRD, prioritisation, user stories, scope', ['Hansen', 'Jacob'], '2026-10-13', '2026-10-21'],
+  ['mvp', 'Lo-fi wireframes and user flows', ['Hansen'], '2026-10-15', '2026-10-23'],
+  ['mvp', 'Hi-fi interactive Figma prototype', ['Hansen'], '2026-10-23', '2026-11-02'],
+  ['mvp', 'Tech stack, architecture, repo set-up', ['Jacob'], '2026-10-13', '2026-10-17'],
+  ['mvp', 'Sprint 1: Events, Joins, Held Seats, Restaurant Events', ALL, '2026-10-19', '2026-11-01', 'Jacob leads; everyone commits'],
+  ['mvp', 'Sprint 2: Cutoff, Last Call, chat, feedback, report/block', ALL, '2026-11-02', '2026-11-08', 'Jacob leads; everyone commits'],
+  ['mvp', 'Feature freeze', ['Jacob'], '2026-11-09', '2026-11-09'],
+  ['mvp', 'Usability testing and fixes', ['Wallace', 'Hansen'], '2026-11-09', '2026-11-11'],
+  ['gov', 'Source academic and consulting-firm evidence', ALL, '2026-10-07', '2026-10-24', 'Everyone sources; Chong Wei collates'],
+  ['gov', 'Ch.6 go-to-market draft', ['Harsh', 'Yojin'], '2026-10-26', '2026-11-06'],
+  ['gov', 'Ch.7 governance, ethics and risk draft', ['Chong Wei'], '2026-10-26', '2026-11-06'],
+  ['gov', 'Ch.8 literature review and evidence matrix', ['Chong Wei'], '2026-10-27', '2026-11-06'],
+  ['rep', 'Ch.5 MVP write-up with screenshots', ['Jacob'], '2026-11-09', '2026-11-12'],
+  ['rep', 'Full draft of ch.2–8', ALL, '2026-11-11', '2026-11-11'],
+  ['rep', 'Exec summary, conclusion, contributions', ['Chong Wei'], '2026-11-12', '2026-11-14'],
+  ['rep', 'Peer review, cut to 30 pages, format', ALL, '2026-11-12', '2026-11-16'],
+  ['rep', 'Final PDF check, GitHub link, upload', ['Chong Wei'], '2026-11-18', '2026-11-19'],
+  ['rep', 'Submission deadline', ALL, '2026-11-20', '2026-11-20'],
+  ['vid', 'Slide deck from the report', ['Harsh', 'Hansen'], '2026-11-09', '2026-11-12'],
+  ['vid', 'Rehearsals, all on camera, no scripts', ALL, '2026-11-12', '2026-11-13'],
+  ['vid', 'Record 30-min presentation', ALL, '2026-11-14', '2026-11-14', 'Backup day: Sun 15 Nov'],
+  ['vid', 'Edit and export MP4', ['Hansen'], '2026-11-15', '2026-11-17'],
+].map(([area, name, owners, start, end, note]) => ({ area, name, owners, start, end, note, ms: start === end }));
+
+const MS = 864e5;
+const day = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / MS;
+const START = day('2026-10-06'), END = day('2026-11-20');
+const NDAYS = END - START + 1;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt = s => { const d = new Date(day(s) * MS); return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const ownerText = t => t.note ? t.note : (t.owners === ALL ? 'Everyone' : t.owners.join(', '));
+const areaOf = id => AREAS.find(a => a.id === id);
+
+// geometry
+const LABEL_W = 330, DAY_W = 17, ROW_H = 30, GROUP_H = 30, TOP = 52, PAD_R = 24;
+const W = LABEL_W + NDAYS * DAY_W + PAD_R;
+const X = d => LABEL_W + (d - START) * DAY_W;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+
+const svg = document.getElementById('gantt');
+let y = TOP;
+const layout = [];
+for (const a of AREAS) {
+  layout.push({ kind: 'group', area: a, y }); y += GROUP_H;
+  for (const t of TASKS.filter(t => t.area === a.id)) { layout.push({ kind: 'task', t, y }); y += ROW_H; }
+}
+const H = y + 16;
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+svg.setAttribute('width', W); svg.setAttribute('height', H);
+
+// weekends + week grid
+const bg = el('g', {}, svg);
+for (let d = START; d <= END; d++) {
+  const wd = new Date(d * MS).getUTCDay();
+  if (wd === 0 || wd === 6) el('rect', { x: X(d), y: TOP - 6, width: DAY_W, height: H - TOP - 10, fill: 'var(--weekend)' }, bg);
+  if (wd === 1) el('line', { x1: X(d), x2: X(d), y1: TOP - 6, y2: H - 16, stroke: 'var(--grid)', 'stroke-width': 1 }, bg);
+}
+// axis: month labels + Monday date ticks
+const ax = el('g', {}, svg);
+el('line', { x1: LABEL_W, x2: X(END + 1), y1: TOP - 6, y2: TOP - 6, stroke: 'var(--axis)' }, ax);
+let lastMonth = -1;
+for (let d = START; d <= END; d++) {
+  const dt = new Date(d * MS);
+  if (dt.getUTCMonth() !== lastMonth) {
+    lastMonth = dt.getUTCMonth();
+    el('text', { x: X(d) + 2, y: 18, class: 'month' }, ax).textContent = `${MON[lastMonth]} 2026`;
+  }
+  if (dt.getUTCDay() === 1 || d === START) {
+    el('text', { x: X(d) + 2, y: TOP - 14, class: 'tick' }, ax).textContent = `${WD[dt.getUTCDay()].slice(0, 2)} ${dt.getUTCDate()}`;
+  }
+}
+
+// rows
+const rowsG = el('g', {}, svg);
+const rowEls = [];
+for (const r of layout) {
+  if (r.kind === 'group') {
+    const g = el('g', {}, rowsG);
+    el('rect', { x: 16, y: r.y + 9, width: 10, height: 10, rx: 2, fill: r.area.color }, g);
+    el('text', { x: 34, y: r.y + 19, class: 'group' }, g).textContent = r.area.name;
+    el('line', { x1: 16, x2: W - PAD_R, y1: r.y + GROUP_H - 2, y2: r.y + GROUP_H - 2, stroke: 'var(--grid)' }, g);
+    continue;
+  }
+  const t = r.t, a = areaOf(t.area);
+  const g = el('g', { class: 'row' }, rowsG);
+  g.dataset.owners = t.owners.join('|');
+  const name = el('text', { x: 34, y: r.y + 19, class: 'task' }, g);
+  name.textContent = t.name;
+  const s = day(t.start), e = day(t.end);
+  const cy = r.y + ROW_H / 2;
+  let mark;
+  if (t.ms) {
+    const cx = X(s) + DAY_W / 2;
+    mark = el('path', { d: `M${cx} ${cy - 8}l8 8l-8 8l-8 -8z`, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2, class: 'bar', tabindex: 0 }, g);
+    const ml = fmt(t.start), fits = cx + 13 + ml.length * 7 < W - 4;
+    el('text', { x: fits ? cx + 13 : cx - 13, y: cy + 4, class: 'mlabel', 'text-anchor': fits ? 'start' : 'end' }, g).textContent = ml;
+  } else {
+    mark = el('rect', { x: X(s) + 1, y: cy - 8, width: (e - s + 1) * DAY_W - 2, height: 16, rx: 4, fill: a.color, class: 'bar', tabindex: 0 }, g);
+    const wl = ownerText(t), fitsR = X(e + 1) + 6 + wl.length * 6.5 < W - 4;
+    el('text', { x: fitsR ? X(e + 1) + 6 : X(s) - 6, y: cy + 4, class: 'who', 'text-anchor': fitsR ? 'start' : 'end' }, g).textContent = wl;
+  }
+  mark.setAttribute('aria-label', `${t.name}. ${ownerText(t)}. ${t.ms ? fmt(t.start) : fmt(t.start) + ' to ' + fmt(t.end)}`);
+  mark.__task = t;
+  rowEls.push(g);
+}
+
+// today line
+const todayUTC = (() => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / MS; })();
+if (todayUTC >= START && todayUTC <= END) {
+  const tx = X(todayUTC) + DAY_W / 2;
+  el('line', { x1: tx, x2: tx, y1: TOP - 6, y2: H - 16, stroke: 'var(--today)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
+  el('text', { x: tx + 4, y: H - 4, class: 'tick', fill: 'var(--today)', style: 'fill:var(--today)' }, svg).textContent = 'Today';
+}
+
+// tooltip
+const tip = document.getElementById('tip'), card = tip.parentElement;
+function showTip(target) {
+  const t = target.__task; if (!t) return;
+  const days = day(t.end) - day(t.start) + 1;
+  tip.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = t.name; tip.appendChild(b);
+  const o = document.createElement('div'); o.textContent = ownerText(t); tip.appendChild(o);
+  const d = document.createElement('span'); d.textContent = t.ms ? fmt(t.start) : `${fmt(t.start)} → ${fmt(t.end)} · ${days} day${days > 1 ? 's' : ''}`; tip.appendChild(d);
+  tip.hidden = false;
+  const r = target.getBoundingClientRect(), c = card.getBoundingClientRect();
+  let left = r.left - c.left, top = r.bottom - c.top + 8;
+  left = Math.max(8, Math.min(left, c.width - tip.offsetWidth - 8));
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+svg.addEventListener('mouseover', e => showTip(e.target));
+svg.addEventListener('focusin', e => showTip(e.target));
+svg.addEventListener('mouseout', e => { if (e.target.__task) tip.hidden = true; });
+svg.addEventListener('focusout', () => { tip.hidden = true; });
+document.getElementById('scroll').addEventListener('scroll', () => { tip.hidden = true; });
+
+// legend
+const legend = document.getElementById('legend');
+for (const a of AREAS) {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="sw" style="background:${a.color}"></span>`;
+  li.appendChild(document.createTextNode(a.name));
+  legend.appendChild(li);
+}
+const msLi = document.createElement('li'); msLi.innerHTML = '<span class="diamond"></span>Milestone'; legend.appendChild(msLi);
+
+// person filter
+const chips = document.getElementById('chips');
+let current = 'Everyone';
+try { const saved = localStorage.getItem('sc4025-person'); if (saved && (saved === 'Everyone' || PEOPLE.includes(saved))) current = saved; } catch (e) {}
+function applyFilter() {
+  for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.p === current));
+  for (const g of rowEls) g.classList.toggle('dim', current !== 'Everyone' && !g.dataset.owners.split('|').includes(current));
+  try { localStorage.setItem('sc4025-person', current); } catch (e) {}
+}
+for (const p of ['Everyone', ...PEOPLE]) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.dataset.p = p; b.id = 'chip-' + p.replace(/\s/g, '-').toLowerCase();
+  b.textContent = p;
+  b.addEventListener('click', () => { current = p; applyFilter(); });
+  chips.appendChild(b);
+}
+applyFilter();
+
+// key dates + countdown
+const keyMs = TASKS.filter(t => t.ms);
+const keys = document.getElementById('keys');
+for (const t of keyMs) {
+  const k = document.createElement('div'); k.className = 'key';
+  k.innerHTML = '<span class="d"></span><span class="n"></span><span class="o"></span>';
+  k.children[0].textContent = fmt(t.start); k.children[1].textContent = t.name; k.children[2].textContent = ownerText(t);
+  keys.appendChild(k);
+}
+const left = END - todayUTC;
+document.getElementById('days-left').textContent = left >= 0 ? left : 0;
+const next = keyMs.find(t => day(t.start) >= todayUTC);
+if (next) {
+  document.getElementById('next-ms').textContent = `${day(next.start) - todayUTC}d`;
+  document.getElementById('next-ms-label').textContent = `to ${next.name.toLowerCase()}`;
+}
+
+// table view
+const tbody = document.querySelector('#tbl tbody');
+for (const t of TASKS) {
+  const tr = document.createElement('tr');
+  const cells = [areaOf(t.area).name, t.name, ownerText(t), fmt(t.start), t.ms ? '—' : fmt(t.end), t.ms ? 'Milestone' : String(day(t.end) - day(t.start) + 1)];
+  cells.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i >= 3) td.className = 'num'; tr.appendChild(td); });
+  tbody.appendChild(tr);
+}
+</script>
+</body>
+</html>

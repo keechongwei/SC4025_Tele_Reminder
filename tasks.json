@@ -1,0 +1,265 @@
+[
+  {
+    "area": "Discovery & strategy",
+    "task": "Restructure report outline",
+    "owners": [
+      "Chong Wei"
+    ],
+    "start": "2026-10-06",
+    "end": "2026-10-07"
+  },
+  {
+    "area": "Discovery & strategy",
+    "task": "Survey design and launch",
+    "owners": [
+      "Wallace"
+    ],
+    "start": "2026-10-07",
+    "end": "2026-10-10"
+  },
+  {
+    "area": "Discovery & strategy",
+    "task": "Survey collection",
+    "owners": [
+      "Wallace"
+    ],
+    "start": "2026-10-10",
+    "end": "2026-10-18"
+  },
+  {
+    "area": "Discovery & strategy",
+    "task": "Market sizing, competitors, SWOT",
+    "owners": [
+      "Wallace",
+      "Yojin"
+    ],
+    "start": "2026-10-07",
+    "end": "2026-10-17"
+  },
+  {
+    "area": "Discovery & strategy",
+    "task": "Analysis, personas, journey; ch.2 draft",
+    "owners": [
+      "Wallace",
+      "Chong Wei"
+    ],
+    "start": "2026-10-19",
+    "end": "2026-10-25"
+  },
+  {
+    "area": "Discovery & strategy",
+    "task": "Ch.3 strategy draft (roadmap, OKRs, KPIs)",
+    "owners": [
+      "Yojin",
+      "Harsh"
+    ],
+    "start": "2026-10-20",
+    "end": "2026-10-30"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "PRD, prioritisation, user stories, scope",
+    "owners": [
+      "Hansen",
+      "Jacob"
+    ],
+    "start": "2026-10-13",
+    "end": "2026-10-21"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Lo-fi wireframes and user flows",
+    "owners": [
+      "Hansen"
+    ],
+    "start": "2026-10-15",
+    "end": "2026-10-23"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Hi-fi interactive Figma prototype",
+    "owners": [
+      "Hansen"
+    ],
+    "start": "2026-10-23",
+    "end": "2026-11-02"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Tech stack, architecture, repo set-up",
+    "owners": [
+      "Jacob"
+    ],
+    "start": "2026-10-13",
+    "end": "2026-10-17"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Sprint 1: Events, Joins, Held Seats, Restaurant Events",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-10-19",
+    "end": "2026-11-01",
+    "note": "Jacob leads; everyone commits"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Sprint 2: Cutoff, Last Call, chat, feedback, report/block",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-11-02",
+    "end": "2026-11-08",
+    "note": "Jacob leads; everyone commits"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Feature freeze",
+    "owners": [
+      "Jacob"
+    ],
+    "start": "2026-11-09",
+    "end": "2026-11-09"
+  },
+  {
+    "area": "Design & MVP",
+    "task": "Usability testing and fixes",
+    "owners": [
+      "Wallace",
+      "Hansen"
+    ],
+    "start": "2026-11-09",
+    "end": "2026-11-11"
+  },
+  {
+    "area": "Evidence, GTM & governance",
+    "task": "Source academic and consulting-firm evidence",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-10-07",
+    "end": "2026-10-24",
+    "note": "Everyone sources; Chong Wei collates"
+  },
+  {
+    "area": "Evidence, GTM & governance",
+    "task": "Ch.6 go-to-market draft",
+    "owners": [
+      "Harsh",
+      "Yojin"
+    ],
+    "start": "2026-10-26",
+    "end": "2026-11-06"
+  },
+  {
+    "area": "Evidence, GTM & governance",
+    "task": "Ch.7 governance, ethics and risk draft",
+    "owners": [
+      "Chong Wei"
+    ],
+    "start": "2026-10-26",
+    "end": "2026-11-06"
+  },
+  {
+    "area": "Evidence, GTM & governance",
+    "task": "Ch.8 literature review and evidence matrix",
+    "owners": [
+      "Chong Wei"
+    ],
+    "start": "2026-10-27",
+    "end": "2026-11-06"
+  },
+  {
+    "area": "Report",
+    "task": "Ch.5 MVP write-up with screenshots",
+    "owners": [
+      "Jacob"
+    ],
+    "start": "2026-11-09",
+    "end": "2026-11-12"
+  },
+  {
+    "area": "Report",
+    "task": "Full draft of ch.2-8",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-11-11",
+    "end": "2026-11-11"
+  },
+  {
+    "area": "Report",
+    "task": "Exec summary, conclusion, contributions",
+    "owners": [
+      "Chong Wei"
+    ],
+    "start": "2026-11-12",
+    "end": "2026-11-14"
+  },
+  {
+    "area": "Report",
+    "task": "Peer review, cut to 30 pages, format",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-11-12",
+    "end": "2026-11-16"
+  },
+  {
+    "area": "Report",
+    "task": "Final PDF check, GitHub link, upload",
+    "owners": [
+      "Chong Wei"
+    ],
+    "start": "2026-11-18",
+    "end": "2026-11-19"
+  },
+  {
+    "area": "Report",
+    "task": "Submission deadline",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-11-20",
+    "end": "2026-11-20"
+  },
+  {
+    "area": "Video",
+    "task": "Slide deck from the report",
+    "owners": [
+      "Harsh",
+      "Hansen"
+    ],
+    "start": "2026-11-09",
+    "end": "2026-11-12"
+  },
+  {
+    "area": "Video",
+    "task": "Rehearsals, all on camera, no scripts",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-11-12",
+    "end": "2026-11-13"
+  },
+  {
+    "area": "Video",
+    "task": "Record 30-min presentation",
+    "owners": [
+      "Everyone"
+    ],
+    "start": "2026-11-14",
+    "end": "2026-11-14",
+    "note": "Backup day: Sun 15 Nov"
+  },
+  {
+    "area": "Video",
+    "task": "Edit and export MP4",
+    "owners": [
+      "Hansen"
+    ],
+    "start": "2026-11-15",
+    "end": "2026-11-17"
+  }
+]
